@@ -1,0 +1,21 @@
+/* =========================================================================
+   GLOBAL RESPONSIVE ADJUSTMENTS
+   -------------------------------------------------------------------------
+   Component-specific breakpoints live in each component's own stylesheet;
+   this file holds only the cross-cutting ones. (Contact and footer are now
+   styled entirely in contact.css / index.html, so their old overrides were
+   removed here.)
+   ========================================================================= */
+@media (max-width: 640px) {
+  :root {
+    --header-h: 68px;
+  }
+
+  .header__logo {
+    font-size: 1.1rem;
+  }
+
+  .hero {
+    padding-block: var(--space-5) var(--space-4);
+  }
+}

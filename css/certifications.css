@@ -1,0 +1,105 @@
+/* =========================================================================
+   CERTIFICATIONS SECTION
+   ========================================================================= */
+
+.certifications-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.certs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .certs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cert-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transition: transform var(--dur-med) var(--ease-out),
+              border-color var(--dur-med) var(--ease-out),
+              box-shadow var(--dur-med) var(--ease-out);
+}
+
+.cert-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-holo-gold);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.65),
+              0 0 22px -6px rgba(232, 184, 75, 0.45);
+}
+
+.cert-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cert-card__date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-red);
+  background: rgba(230, 36, 41, 0.08);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(230, 36, 41, 0.15);
+  letter-spacing: 0.05em;
+}
+
+.cert-card__badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--theme-accent-bright);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.cert-card__title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.cert-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--color-hairline-soft);
+  padding-top: var(--space-2);
+}
+
+.cert-card__info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+}
+
+.cert-card__label {
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+  font-weight: 600;
+}
+
+.cert-card__val {
+  font-family: var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.cert-card__val--mono {
+  font-family: var(--font-mono);
+  color: var(--theme-accent-bright);
+}

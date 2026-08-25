@@ -1,0 +1,330 @@
+/* =========================================================================
+   HERO
+   -------------------------------------------------------------------------
+   Locked to the viewport on desktop (`min-height: 100vh` minus the sticky
+   header) so the ticker banner anchored at its base and the "Have a
+   dataset problem..." section below never bleed into the first fold.
+   ========================================================================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: var(--space-5);
+  min-height: calc(100vh - var(--header-h));
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  flex-grow: 1;
+}
+
+/* The big name — heavy condensed display face, solid light-silver fill
+   (no hollow/stroke treatment), soft cool-toned glow for depth. Uses a
+   background-clip gradient + drop-shadow (rather than text-shadow) so
+   the glow still renders correctly through the gradient fill. */
+.hero__name {
+  font-family: "Anton", var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-3xl);
+  line-height: 0.94;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #d7dae0 60%, #b9bec8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 34px rgba(79, 147, 214, 0.35))
+    drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+  margin-bottom: var(--space-5);
+  user-select: none;
+}
+
+/* Biography — plain editorial text (no box, no glass panel). Reads as a
+   personal introduction rather than a data sheet. Revealed once by an
+   elegant typewriter on load (see typeHeroBio in hero.js). */
+.hero__bio {
+  max-width: 40rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  line-height: 1.75;
+  letter-spacing: 0.004em;
+  color: #C4C9D4;
+  /* Reserve vertical space so the typing reveal doesn't shift layout. */
+  min-height: 6.5em;
+  font-weight: 400;
+}
+
+.hero__bio-text {
+  color: #C4C9D4;
+}
+
+/* Thin gradient caret — deliberately not a terminal block cursor. Blinks
+   softly while typing, then fades out when the reveal completes. */
+.hero__bio-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--color-blue-bright), var(--color-red));
+  box-shadow: 0 0 10px rgba(51, 133, 255, 0.5);
+  animation: heroCaretBlink 1.05s steps(1) infinite;
+}
+
+.hero__bio-caret.is-done {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+@keyframes heroCaretBlink {
+  0%, 50% { opacity: 0.9; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__bio-caret { animation: none; opacity: 0; }
+}
+
+/* ---- Right column: ID card stage --------------------------------------
+   Stretches to the full row height so the lanyard (flex: 1 1 auto inside
+   .idcard-scene) can span from the top of the hero — right at the header
+   boundary — down to the badge. */
+.hero__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  height: 100%;
+}
+
+@media (min-width: 981px) {
+  .hero {
+    min-height: calc(100vh - var(--header-h));
+  }
+}
+
+@media (max-width: 980px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+  }
+  .hero__stage {
+    order: -1;
+    min-height: 340px;
+    padding-bottom: var(--space-4);
+  }
+  .hero__name {
+    font-size: clamp(2.75rem, 13vw, 4rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero__bio {
+    max-width: 100%;
+    font-size: var(--fs-base);
+    min-height: 8em;
+  }
+}
+
+/* Home highlights styles */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.highlight-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  transition: transform var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+}
+
+.highlight-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79, 147, 214, 0.3);
+}
+
+.highlight-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-blue-bright);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.highlight-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: #fff;
+}
+
+.highlight-desc {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: var(--space-2);
+}
+
+/* =========================================================================
+   HERO ATMOSPHERE
+   -------------------------------------------------------------------------
+   Cinematic layer behind the hero content (z-index 0). Predominantly black
+   with subtle blue + red ambient glow, a soft bloom behind the ID card, a
+   slowly rotating spider-web structure and a few floating particles. All
+   motion is slow and GPU-friendly, and fully disabled for reduced motion.
+   ========================================================================= */
+.hero__atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.hero__glow--blue {
+  width: 46vw;
+  height: 46vw;
+  left: -8vw;
+  top: 2vw;
+  background: radial-gradient(circle, rgba(0, 102, 255, 0.28), transparent 68%);
+  animation: heroGlowDriftA 22s ease-in-out infinite alternate;
+}
+
+.hero__glow--red {
+  width: 40vw;
+  height: 40vw;
+  right: -6vw;
+  bottom: -10vw;
+  background: radial-gradient(circle, rgba(230, 36, 41, 0.22), transparent 68%);
+  animation: heroGlowDriftB 26s ease-in-out infinite alternate;
+}
+
+/* Soft light bloom behind the ID card (right column). */
+.hero__cardlight {
+  position: absolute;
+  right: 16%;
+  top: 46%;
+  width: 30vw;
+  height: 30vw;
+  max-width: 460px;
+  max-height: 460px;
+  transform: translate(30%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 150, 255, 0.20), rgba(230, 36, 41, 0.10) 45%, transparent 70%);
+  filter: blur(52px);
+  animation: heroCardPulse 8s ease-in-out infinite;
+}
+
+.hero__web {
+  position: absolute;
+  right: -12%;
+  top: -18%;
+  width: 72%;
+  min-width: 520px;
+  color: rgba(150, 180, 255, 0.10);
+  opacity: 0.75;
+  transform-origin: 60% 40%;
+  animation: heroWebSpin 140s linear infinite;
+}
+
+.hero__web polygon,
+.hero__web line {
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero__web circle {
+  fill: rgba(180, 200, 255, 0.22);
+}
+
+.hero__particles {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__particle {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: rgba(180, 200, 255, 0.6);
+  box-shadow: 0 0 6px rgba(120, 150, 255, 0.7);
+  opacity: 0;
+  animation-name: heroParticleRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes heroParticleRise {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 0.7; }
+  88% { opacity: 0.45; }
+  100% { transform: translateY(-90vh); opacity: 0; }
+}
+
+@keyframes heroGlowDriftA {
+  from { transform: translate(0, 0); }
+  to { transform: translate(6vw, 4vw); }
+}
+
+@keyframes heroGlowDriftB {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-5vw, -3vw); }
+}
+
+@keyframes heroCardPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes heroWebSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__glow,
+  .hero__cardlight,
+  .hero__web {
+    animation: none !important;
+  }
+  .hero__particle {
+    display: none;
+  }
+}
+
+

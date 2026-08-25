@@ -1,0 +1,154 @@
+/* =========================================================================
+   ABOUT SECTION — editorial
+   -------------------------------------------------------------------------
+   A large personal introduction with strong paragraph hierarchy on the
+   left, and a meaningful "What I Work On" list on the right. No filler
+   tiles, no invented metrics — every element is real content.
+   ========================================================================= */
+
+.about-editorial {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.about-narrative {
+  max-width: 42rem;
+}
+
+/* Large lead — the personal introduction. */
+.about-lead {
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* Supporting body copy — comfortable reading measure. */
+.about-body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  color: var(--color-text-muted);
+  line-height: 1.8;
+  margin-top: var(--space-4);
+}
+
+/* Current studies rendered as prose, not a tile. */
+.about-current {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-hairline-soft);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: #C9CDD4;
+  line-height: 1.6;
+}
+
+.about-current__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  margin-bottom: 6px;
+}
+
+.about-cta {
+  margin-top: var(--space-5);
+}
+
+.about-cta__btn {
+  gap: 8px;
+}
+
+/* ---- What I Work On ---------------------------------------------------- */
+.about-focus {
+  border-left: 1px solid var(--color-hairline-soft);
+  padding-left: var(--space-5);
+}
+
+.about-focus__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  margin-bottom: var(--space-4);
+}
+
+.about-focus__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.about-focus__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  transition: transform var(--dur-med) var(--ease-out);
+}
+
+/* Accent bar sits on the section's left rule and grows in on hover. */
+.about-focus__item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-5) - 1px);
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  transform-origin: center;
+  width: 2px;
+  height: 62%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transition: transform var(--dur-med) var(--ease-out);
+}
+
+.about-focus__item:hover {
+  transform: translateX(4px);
+}
+
+.about-focus__item:hover::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+.about-focus__idx {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.about-focus__name {
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .about-editorial {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+  .about-focus {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--color-hairline-soft);
+    padding-top: var(--space-4);
+  }
+  .about-focus__item::before {
+    left: calc(-1 * var(--space-3));
+  }
+}

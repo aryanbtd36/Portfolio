@@ -1,0 +1,198 @@
+/* =========================================================================
+   ANIMATION SYSTEM  (scroll-reveal + hover enhancements)
+   -------------------------------------------------------------------------
+   Loaded AFTER the section stylesheets so these rules layer on top. All
+   motion is subtle, GPU-friendly (opacity/transform), and fully neutralized
+   under prefers-reduced-motion. Reveal state is toggled by js/reveal.js.
+   ========================================================================= */
+
+/* ---- Base scroll-reveal ------------------------------------------------ */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Projects: light sweep + subtle visual drift ----------------------- */
+.project-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.project-card:hover::after {
+  animation: projectSweep 0.9s var(--ease-out);
+}
+
+.project-card__visual {
+  transition: transform 0.7s var(--ease-out);
+}
+
+.project-card:hover .project-card__visual {
+  transform: scale(1.04);
+}
+
+@keyframes projectSweep {
+  0% { left: -60%; opacity: 0; }
+  20% { opacity: 1; }
+  100% { left: 120%; opacity: 0; }
+}
+
+/* ---- Skills: slow background network + chip hover ---------------------- */
+.skills-section {
+  overflow: hidden;
+}
+
+.skills-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(230, 36, 41, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 102, 255, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  opacity: 0.6;
+  z-index: 0;
+  pointer-events: none;
+  animation: skillsNetDrift 40s linear infinite;
+}
+
+.skills-section .section-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-chip {
+  transition: transform var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.skill-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--theme-accent-bright);
+  color: #fff;
+}
+
+@keyframes skillsNetDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 46px 46px, 46px 46px; }
+}
+
+/* ---- Leadership: timeline draw + node activation + card reveal --------- */
+.timeline-line {
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+  transition: transform 1.2s var(--ease-out);
+}
+
+.timeline-wrap.is-revealed .timeline-line {
+  transform: translateX(-50%) scaleY(1);
+}
+
+.timeline-wrap .timeline-item {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+
+.timeline-wrap .timeline-item.is-left {
+  transform: translateX(-26px);
+}
+
+.timeline-wrap .timeline-item.is-right {
+  transform: translateX(26px);
+}
+
+.timeline-wrap.is-revealed .timeline-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gentle stagger as the timeline draws in. */
+.timeline-wrap.is-revealed .timeline-item:nth-child(2) { transition-delay: 0.12s; }
+.timeline-wrap.is-revealed .timeline-item:nth-child(3) { transition-delay: 0.24s; }
+.timeline-wrap.is-revealed .timeline-item:nth-child(4) { transition-delay: 0.36s; }
+.timeline-wrap.is-revealed .timeline-item:nth-child(5) { transition-delay: 0.48s; }
+
+.timeline-wrap .timeline-dot {
+  transform: scale(0.3);
+  opacity: 0.3;
+}
+
+.timeline-wrap.is-revealed .timeline-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* ---- Certifications: hover lift + border illumination ------------------ */
+.cert-card {
+  transition: transform var(--dur-med) var(--ease-out),
+              border-color var(--dur-med) var(--ease-out),
+              box-shadow var(--dur-med) var(--ease-out);
+}
+
+.cert-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(232, 184, 75, 0.5);
+  box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.7),
+              0 0 0 1px rgba(232, 184, 75, 0.22),
+              0 0 30px -8px rgba(230, 36, 41, 0.32);
+}
+
+/* ---- Contact: soft glow + CTA interaction ------------------------------ */
+.contact__form-wrap {
+  transition: box-shadow var(--dur-med) var(--ease-out),
+              border-color var(--dur-med) var(--ease-out);
+}
+
+.contact__form-wrap:hover {
+  border-color: rgba(0, 102, 255, 0.35);
+  box-shadow: 0 0 44px -12px rgba(0, 102, 255, 0.28);
+}
+
+.contact__form .btn--primary {
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              filter var(--dur-fast) var(--ease-out);
+}
+
+.contact__form .btn--primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+/* ---- Reduced motion: neutralize everything ----------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .timeline-wrap .timeline-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .timeline-line {
+    transform: translateX(-50%) scaleY(1) !important;
+    transition: none !important;
+  }
+  .timeline-wrap .timeline-dot {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+  }
+  .skills-section::before,
+  .project-card:hover::after {
+    animation: none !important;
+  }
+}

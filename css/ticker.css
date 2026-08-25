@@ -1,0 +1,84 @@
+/* =========================================================================
+   TICKER
+   -------------------------------------------------------------------------
+   Anchored to the bottom of the hero and rotated -3.5deg so it reads as a
+   physical banner running behind the hanging ID badge — z-index sits
+   below .hero__grid (z-index: 2) so the badge visually overlaps it.
+
+   Implementation note: the track renders the item list TWICE back to back
+   (see js/components/ticker.js). Animating translateX(-50%) on that doubled
+   track loops seamlessly, because the moment the first copy has scrolled
+   fully out of view, the second copy is sitting exactly where the first
+   one started.
+   ========================================================================= */
+.hero__ticker-mount {
+  position: relative;
+  left: 0;
+  right: 0;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  z-index: 1;
+  pointer-events: none;
+  margin-top: var(--space-5);
+  margin-bottom: 0;
+}
+
+.ticker {
+  transform: rotate(-3.5deg);
+  background: linear-gradient(90deg, var(--color-blue-deep) 0%, #163457 100%);
+  border-block: 2px solid var(--color-blue-bright);
+  overflow: hidden;
+  box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 22s linear infinite;
+}
+
+.ticker:hover .ticker__track {
+  animation-play-state: paused;
+}
+
+.ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  letter-spacing: 0.03em;
+  color: #fff;
+  padding-block: var(--space-3);
+  white-space: nowrap;
+}
+
+.ticker__sep {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker__track {
+    animation: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .hero__ticker-mount {
+    margin-top: var(--space-5);
+  }
+  .ticker {
+    transform: rotate(-2deg);
+  }
+}

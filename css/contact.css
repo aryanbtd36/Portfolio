@@ -1,0 +1,193 @@
+/* =========================================================================
+   CONTACT SECTION — two-column split
+   Left: headline + email copy. Right: glass form. Width/padding come from
+   the shared .section-shell, so this file only styles the split + controls.
+   ========================================================================= */
+
+.contact__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .contact__grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}
+
+.contact__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.contact__headline {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.contact__sub {
+  font-family: var(--font-sans);
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  max-width: 520px;
+}
+
+/* Email Copy Box */
+.contact__email-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-2);
+  width: fit-content;
+  position: relative;
+}
+
+.contact__email-address {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--color-blue-bright);
+  font-weight: 600;
+}
+
+.contact__copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-hairline);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.contact__copy-btn:hover {
+  color: #fff;
+  background: var(--color-blue-deep);
+  border-color: var(--color-blue);
+}
+
+.contact__copy-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.contact__copy-tooltip {
+  position: absolute;
+  top: -34px;
+  right: var(--space-3);
+  background: var(--color-gold);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.contact__copy-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Glassmorphic Contact Form */
+.contact__form-wrap {
+  background: linear-gradient(145deg, var(--color-surface) 0%, rgba(15, 17, 22, 0.8) 100%);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+}
+
+.contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.contact__form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.contact__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-faint);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.contact__input {
+  background: rgba(8, 9, 12, 0.4);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  padding: 0.8rem 1rem;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  outline: none;
+}
+
+.contact__input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.contact__input:focus {
+  border-color: rgba(79, 147, 214, 0.8);
+  box-shadow: 0 0 12px rgba(79, 147, 214, 0.25);
+}
+
+.contact__input--textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.contact__submit-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+
+.contact__form-status {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-align: center;
+  margin-top: var(--space-2);
+  display: none;
+}
+
+.contact__form-status.success {
+  display: block;
+  color: #27c93f;
+}
+
+.contact__form-status.error {
+  display: block;
+  color: var(--color-red);
+}

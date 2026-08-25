@@ -1,0 +1,147 @@
+/**
+ * =========================================================================
+ * DESIGN TOKENS
+ * -------------------------------------------------------------------------
+ * Palette: a lab-at-night terminal — near-black with the three colors
+ * lifted directly off the ID badge itself (badge blue, badge red,
+ * a warm signal-gold for the ticker). Nothing decorative was added.
+ *
+ * Type: JetBrains Mono for anything that reads as data or identity
+ * (the wordmark, the ID card, labels) — Space Grotesk for anything
+ * that reads as a human sentence (bio copy, nav).
+ * =========================================================================
+ */
+:root {
+  /* ---- Color: surfaces ---- */
+  --color-bg: #050507;
+  --color-bg-raised: #08080A;
+  --color-surface: #0D0D10;
+  --color-surface-2: #141419;
+  --color-hairline: rgba(255, 255, 255, 0.08);
+  --color-hairline-soft: rgba(255, 255, 255, 0.04);
+
+  /* ---- Color: text ---- */
+  --color-text: #FFFFFF;
+  --color-text-muted: #9BA1B0;
+  --color-text-faint: #8A8F98;
+
+  /* ---- Color: brand accents (Spider-Verse) ---- */
+  --theme-accent: #E62429;
+  --theme-accent-deep: #050507;
+  --theme-accent-bright: #0066FF;
+  --theme-accent-glow: rgba(230, 36, 41, 0.45);
+
+  --color-blue: #0066FF;
+  --color-blue-deep: #0033AA;
+  --color-blue-bright: #3385FF;
+  
+  --color-red: #E62429;
+  --color-red-deep: #B31015;
+  --color-gold: #E62429;
+  --color-gold-deep: #B31015;
+
+  /* Warm holographic gold — certification shimmer / verified accents only */
+  --color-holo-gold: #E8B84B;
+}
+
+/* =========================================================================
+   DYNAMIC ROUTE THEMES (Spider-Verse Cohesion)
+   ========================================================================= */
+
+/* Home / Default Theme: Red emphasis */
+body[data-theme="home"] {
+  --theme-accent: #E62429;
+  --theme-accent-deep: #050507;
+  --theme-accent-bright: #E62429;
+  --theme-accent-glow: rgba(230, 36, 41, 0.45);
+}
+
+/* Projects: Electric Blue emphasis */
+body[data-theme="projects"] {
+  --theme-accent: #0066FF;
+  --theme-accent-deep: #08080A;
+  --theme-accent-bright: #0066FF;
+  --theme-accent-glow: rgba(0, 102, 255, 0.45);
+}
+
+/* Skills: Spider Red & White */
+body[data-theme="skills"] {
+  --theme-accent: #E62429;
+  --theme-accent-deep: #0d0d10;
+  --theme-accent-bright: #E62429;
+  --theme-accent-glow: rgba(230, 36, 41, 0.4);
+  --color-gold: #E62429;
+  --color-gold-deep: #B31015;
+}
+
+/* Leadership: Red & Blue blend */
+body[data-theme="leadership"] {
+  --theme-accent: #E62429;
+  --theme-accent-deep: #08080A;
+  --theme-accent-bright: #0066FF;
+  --theme-accent-glow: rgba(0, 102, 255, 0.45);
+}
+
+/* Certifications: Cinematic Red emphasis */
+body[data-theme="certs"] {
+  --theme-accent: #E62429;
+  --theme-accent-deep: #0D0D10;
+  --theme-accent-bright: #0066FF;
+  --theme-accent-glow: rgba(230, 36, 41, 0.45);
+}
+
+:root {
+  /* ---- Type families ---- */
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Space Grotesk", "Inter", system-ui, sans-serif;
+
+  /* ---- Type scale ---- */
+  --fs-3xl: clamp(3rem, 4vw + 1.5rem, 6.5rem);
+  --fs-2xl: clamp(1.75rem, 1.5vw + 1.2rem, 2.75rem);
+  --fs-xl: clamp(1.25rem, 0.8vw + 1rem, 1.75rem);
+  --fs-lg: 1.125rem;
+  --fs-base: 1rem;
+  --fs-sm: 0.875rem;
+  --fs-xs: 0.75rem;
+  --fs-2xs: 0.6875rem;
+
+  /* ---- Spacing (8px base) ---- */
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-7: 4.5rem;
+  --space-8: 7rem;
+
+  /* ---- Radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-card: 22px;
+
+  /* ---- Shadow ---- */
+  --shadow-card: 0 30px 60px -20px rgba(0, 0, 0, 0.65),
+    0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  --shadow-btn: 0 6px 16px -4px rgba(47, 111, 176, 0.5);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur-med: 320ms;
+  --dur-slow: 900ms;
+
+  /* ---- Layout ---- */
+  --container-max: 1240px;
+  --content-max-w: 960px;
+  --header-h: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

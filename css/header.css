@@ -1,0 +1,153 @@
+/* =========================================================================
+   HEADER
+   ========================================================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  background: rgba(8, 9, 12, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Logo slot --------------------------------------------------------------
+   Empty on purpose — reserved space for a future wordmark/mark so the
+   header's flex layout (logo | nav) doesn't need restructuring later.
+   Width matches the nav actions column loosely for visual balance;
+   delete the min-width rule once real branding fills the slot. */
+.header__logo-slot {
+  min-width: 40px;
+  min-height: 1px;
+}
+
+/* Desktop nav links ------------------------------------------------------ */
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.header__links {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.header__links a {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  position: relative;
+  padding-bottom: 2px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.header__links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 0;
+  background: var(--color-gold);
+  transition: width var(--dur-fast) var(--ease-out);
+}
+
+.header__links a:hover {
+  color: var(--color-text);
+}
+.header__links a:hover::after {
+  width: 100%;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Hamburger --------------------------------------------------------------*/
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-hairline);
+}
+
+.hamburger__bar {
+  width: 18px;
+  height: 2px;
+  background: var(--color-text);
+  transition: transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.hamburger[aria-expanded="true"] .hamburger__bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.hamburger[aria-expanded="true"] .hamburger__bar:nth-child(2) {
+  opacity: 0;
+}
+.hamburger[aria-expanded="true"] .hamburger__bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile nav panel ---------------------------------------------------------*/
+.mobile-nav {
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  z-index: 49;
+  background: var(--color-bg-raised);
+  border-top: 1px solid var(--color-hairline);
+  transform: translateY(-8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-out),
+    transform var(--dur-med) var(--ease-out);
+}
+
+.mobile-nav.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  gap: var(--space-1);
+}
+
+.mobile-nav__list a {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 1px solid var(--color-hairline-soft);
+  color: var(--color-text);
+}
+
+@media (max-width: 860px) {
+  .header__links {
+    display: none;
+  }
+  .hamburger {
+    display: flex;
+  }
+}

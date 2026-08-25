@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aryan Mishra — Data Science &amp; AI Researcher</title>
+  <meta name="description" content="Portfolio of Aryan Mishra — data science & AI researcher building ML models, computer vision pipelines, and data-driven systems." />
+
+  <!-- Fonts: Anton for the massive condensed name treatment, JetBrains
+       Mono for the data/identity voice, Space Grotesk for body copy -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Design tokens loaded first so every other stylesheet can use them -->
+  <link rel="stylesheet" href="css/variables.css?v=6" />
+  <link rel="stylesheet" href="css/base.css?v=6" />
+  <link rel="stylesheet" href="css/header.css?v=6" />
+  <link rel="stylesheet" href="css/hero.css?v=6" />
+  <link rel="stylesheet" href="css/idcard.css?v=6" />
+  <link rel="stylesheet" href="css/ticker.css?v=6" />
+  <link rel="stylesheet" href="css/about.css?v=6" />
+  <link rel="stylesheet" href="css/projects.css?v=6" />
+  <link rel="stylesheet" href="css/skills.css?v=6" />
+  <link rel="stylesheet" href="css/leadership.css?v=6" />
+  <link rel="stylesheet" href="css/certifications.css?v=6" />
+  <link rel="stylesheet" href="css/admin.css?v=6" />
+  <link rel="stylesheet" href="css/terminal.css?v=6" />
+  <link rel="stylesheet" href="css/contact.css?v=6" />
+  <link rel="stylesheet" href="css/router.css?v=6" />
+  <!-- Animation system layers on top of the section stylesheets -->
+  <link rel="stylesheet" href="css/animations.css?v=6" />
+  <link rel="stylesheet" href="css/responsive.css?v=6" />
+</head>
+<body id="top" data-theme="home">
+  <!-- Header component mounts here -->
+  <header class="header" id="site-header"></header>
+
+  <!-- Router dynamic viewport -->
+  <main id="app-viewport" class="app-viewport"></main>
+
+  <footer class="footer" style="padding-block: var(--space-5); border-top: 1px solid rgba(255,255,255,0.04); background: #050507; color: var(--color-text-faint); font-size: var(--fs-xs); font-family: var(--font-sans); text-align: center;">
+    <div class="container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+      <span id="footer-name" style="color: #fff; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Aryan Mishra</span>
+      <span id="footer-note" style="font-weight: 500; color: var(--color-text-muted);">Data Science &bull; AI &bull; Computer Vision</span>
+      <span id="footer-text" style="font-size: 0.7rem; margin-top: 4px;">&copy; 2026 Aryan Mishra</span>
+    </div>
+  </footer>
+
+  <!-- CLI Terminal Mount -->
+  <div id="terminal-mount"></div>
+
+  <!-- Admin Panel Mount -->
+  <div id="admin-mount"></div>
+
+  <!-- Supabase JS (optional cloud backend). If this CDN fails to load the
+       site still works fully on localStorage — js/supabase-client.js guards
+       for its presence. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <!-- Config first: every component reads from window.SITE_CONFIG -->
+  <script src="js/config.js?v=6"></script>
+
+  <!-- Optional Supabase configuration + client (graceful no-op if unset) -->
+  <script src="js/supabase-config.js?v=6"></script>
+  <script src="js/supabase-client.js?v=6"></script>
+
+  <!-- Store next: registers window.store -->
+  <script src="js/store.js?v=6"></script>
+
+  <!-- Components: order doesn't matter between these, each just defines
+       a render*() function on the global scope -->
+  <script src="js/components/header.js?v=6"></script>
+  <script src="js/components/idcard.js?v=6"></script>
+  <script src="js/components/hero.js?v=6"></script>
+  <script src="js/components/ticker.js?v=6"></script>
+  <script src="js/components/projects.js?v=6"></script>
+  <script src="js/components/skills.js?v=6"></script>
+  <script src="js/components/leadership.js?v=6"></script>
+  <script src="js/components/certifications.js?v=6"></script>
+  <script src="js/components/terminal.js?v=6"></script>
+  <script src="js/components/admin.js?v=6"></script>
+
+  <!-- Views -->
+  <script src="js/components/home.js?v=6"></script>
+  <script src="js/components/about.js?v=6"></script>
+  <script src="js/components/contact.js?v=6"></script>
+  <script src="js/components/project-detail.js?v=6"></script>
+  <script src="js/components/leadership-story.js?v=6"></script>
+  <script src="js/components/certifications-detail.js?v=6"></script>
+
+  <!-- Scroll-reveal controller (defines window.initScrollReveal) -->
+  <script src="js/reveal.js?v=6"></script>
+
+  <!-- Router Client -->
+  <script src="js/router.js?v=6"></script>
+
+  <!-- Entry point: calls each render*() function. Must load last. -->
+  <script src="js/main.js?v=6"></script>
+</body>
+</html>
