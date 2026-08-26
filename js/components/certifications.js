@@ -43,7 +43,7 @@ function renderCertifications(mountEl) {
               </div>
               
               <div style="display: flex; align-items: center; gap: 6px; font-family: var(--font-sans); font-size: var(--fs-xs); color: #E62429; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: var(--space-2);">
-                Verify Credential
+                ${(cert.verifyUrl || cert.verificationUrl) ? 'Verify Credential ↗' : 'View Credential'}
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align: middle;">
                   <path d="M5 12h14M12 5l7 7-7 7"/>
                 </svg>

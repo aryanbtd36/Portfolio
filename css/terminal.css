@@ -201,3 +201,23 @@
 .term-error {
   color: var(--color-red);
 }
+
+@media (max-width: 600px) {
+  .terminal-fab {
+    bottom: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .terminal-drawer {
+    right: 8px;
+    bottom: 70px;
+    width: calc(100vw - 16px);
+  }
+
+  .terminal-body {
+    height: 260px;
+    padding: var(--space-3);
+  }
+}

@@ -35,16 +35,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 4. Cloud hydration (background, non-blocking, best-effort)
   hydrateFromCloud();
-
-  // 5. Restore an active admin session if present
-  if (sessionStorage.getItem("admin_session") === "active") {
-    setTimeout(() => {
-      if (window.openAdminPanel) {
-        console.log("Restoring active Admin Panel session.");
-        window.openAdminPanel();
-      }
-    }, 400);
-  }
 });
 
 /**

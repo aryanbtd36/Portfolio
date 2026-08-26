@@ -25,7 +25,7 @@
     return new RegExp(`^${escaped}$`);
   }
 
-  function handleRouteChange() {
+  function handleRouteChange(forceRerender) {
     if (!viewport) {
       viewport = document.getElementById("app-viewport");
     }
@@ -62,12 +62,18 @@
       const targetId = homeSectionsMap[hash];
       const isHomeAlreadyRendered = document.getElementById("hero-mount") !== null;
 
-      if (isHomeAlreadyRendered) {
+      if (isHomeAlreadyRendered && !forceRerender) {
         // Smoothly scroll to the target section on the same page
         const targetEl = document.getElementById(targetId);
         if (targetEl) {
           targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+        updateHeaderLinks(hash);
+        if (window.initScrollReveal) window.initScrollReveal();
+      } else if (forceRerender && isHomeAlreadyRendered) {
+        // In-place refresh of home content without jarring full exit animation
+        document.body.setAttribute("data-theme", "home");
+        renderHome(viewport);
         updateHeaderLinks(hash);
         if (window.initScrollReveal) window.initScrollReveal();
       } else {
@@ -117,25 +123,32 @@
         if (matches) {
           matched = true;
 
-          viewport.classList.add("page-exit");
-
-          setTimeout(() => {
+          if (forceRerender) {
             document.body.setAttribute("data-theme", route.theme);
-
-            // Invoke subpage component renderer
             route.render(viewport, matches);
-
             updateHeaderLinks(hash);
-            window.scrollTo(0, 0);
             if (window.initScrollReveal) window.initScrollReveal();
-
-            viewport.classList.remove("page-exit");
-            viewport.classList.add("page-enter");
+          } else {
+            viewport.classList.add("page-exit");
 
             setTimeout(() => {
-              viewport.classList.remove("page-enter");
-            }, 300);
-          }, 150);
+              document.body.setAttribute("data-theme", route.theme);
+
+              // Invoke subpage component renderer
+              route.render(viewport, matches);
+
+              updateHeaderLinks(hash);
+              window.scrollTo(0, 0);
+              if (window.initScrollReveal) window.initScrollReveal();
+
+              viewport.classList.remove("page-exit");
+              viewport.classList.add("page-enter");
+
+              setTimeout(() => {
+                viewport.classList.remove("page-enter");
+              }, 300);
+            }, 150);
+          }
 
           break;
         }
@@ -161,16 +174,16 @@
   }
 
   // Wires hash listeners
-  window.addEventListener("hashchange", handleRouteChange);
+  window.addEventListener("hashchange", () => handleRouteChange(false));
 
   window.router = {
     init() {
       viewport = document.getElementById("app-viewport");
-      handleRouteChange();
+      handleRouteChange(false);
     },
     triggerUpdate() {
       // Force refresh current view when store state changes
-      handleRouteChange();
+      handleRouteChange(true);
     },
     updateHeaderLinks(activeHash) {
       updateHeaderLinks(activeHash);

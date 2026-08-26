@@ -53,6 +53,8 @@
   border-radius: var(--radius-md);
   margin-top: var(--space-2);
   width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
   position: relative;
 }
 
@@ -61,6 +63,7 @@
   font-size: var(--fs-sm);
   color: var(--color-blue-bright);
   font-weight: 600;
+  word-break: break-all;
 }
 
 .contact__copy-btn {

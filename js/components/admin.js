@@ -101,6 +101,8 @@
     switch (kind) {
       case "image": return { url: "", caption: "" };
       case "video": return { url: "", caption: "" };
+      case "media-image": return { id: uniqueId([], "mg"), type: "image", url: "", caption: "", order: 0 };
+      case "media-video": return { id: uniqueId([], "mg"), type: "video", url: "", caption: "", order: 0 };
       case "progression": return { role: "", duration: "" };
       case "doc": return { type: "Other", title: "", url: "" };
       case "nav": return { label: "", href: "#/", visible: true };
@@ -115,7 +117,7 @@
     var arr = draft.projects || [];
     return {
       id: uniqueId(arr, "new-project"), title: "New Project",
-      description: "", tags: [], github: "", demo: "",
+      description: "", tags: [], githubUrl: "", liveUrl: "", github: "", demo: "",
       category: "", year: "", status: "In Progress",
       featured: false, published: false, order: arr.length + 1,
       role: "", duration: "", overview: "", problem: "", solution: "",
@@ -129,7 +131,7 @@
       id: uniqueId(arr, "new-role"), role: "New Role", organization: "",
       duration: "", published: false, order: arr.length + 1, description: "",
       roleProgression: [], storyNarrative: "", responsibilities: [],
-      achievements: [], skillsDeveloped: [], gallery: [], documents: [], videos: []
+      achievements: [], skillsDeveloped: [], mediaGallery: [], gallery: [], documents: [], videos: []
     };
   }
   function newCert() {
@@ -137,7 +139,8 @@
     return {
       id: uniqueId(arr, "new-cert"), title: "New Certification", issuer: "",
       credentialId: "", date: "", published: false, order: arr.length + 1,
-      verificationUrl: "", description: "", competencies: [], image: ""
+      verifyUrl: "", verificationUrl: "", description: "", competencies: [],
+      imageUrl: "", image: ""
     };
   }
 
@@ -330,9 +333,10 @@
 
   function itemCardShell(scope, i, id, titleText, badges, bodyHtml) {
     var isOpen = !!expanded[scope][id];
+    var cardCls = "adm-item-card" + (isOpen ? " is-open" : "");
     var head = '<div class="item-card-header adm-item-head" data-action="toggle" data-scope="' + scope + '" data-id="' + escAttr(id) + '">' +
       '<span class="adm-item-title">' + '<span class="adm-caret">' + (isOpen ? "\u25BE" : "\u25B8") + "</span> " +
-      esc(titleText || "(untitled)") + " " + badges + "</span>" +
+      '<span class="adm-item-title-text">' + esc(titleText || "(untitled)") + '</span> ' + badges + "</span>" +
       '<span class="adm-item-actions">' +
       '<button type="button" class="adm-mini" data-action="list-move" data-path="' + scope + '" data-idx="' + i + '" data-dir="-1" title="Move up">\u2191</button>' +
       '<button type="button" class="adm-mini" data-action="list-move" data-path="' + scope + '" data-idx="' + i + '" data-dir="1" title="Move down">\u2193</button>' +
@@ -340,7 +344,7 @@
       '<button type="button" class="adm-mini adm-danger" data-action="del-item" data-path="' + scope + '" data-idx="' + i + '" title="Delete">\u2715</button>' +
       "</span></div>";
     var body = isOpen ? '<div class="pad-1">' + bodyHtml + "</div>" : "";
-    return '<div class="adm-item-card">' + head + body + "</div>";
+    return '<div class="' + cardCls + '">' + head + body + "</div>";
   }
 
   function badge(text, cls) { return '<span class="adm-badge ' + (cls || "") + '">' + esc(text) + "</span>"; }
@@ -363,6 +367,8 @@
           '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(ip + ".url") + '" data-folder="projects" data-accept="image/*">UPLOAD</button>' +
           rowCtrls(base + ".images", j) + "</div></div></div>";
       }).join("");
+      var ghUrl = p.githubUrl !== undefined ? p.githubUrl : (p.github || "");
+      var liveUrl = p.liveUrl !== undefined ? p.liveUrl : (p.demo || "");
       var body =
         '<div class="form-grid">' +
         field("Published (visible on site)", base + ".published", { type: "checkbox" }) +
@@ -376,8 +382,8 @@
         field("Your role", base + ".role") +
         field("Tech tags (comma separated)", base + ".tags", { type: "csv", full: true, ph: "YOLO, PyTorch, OpenCV" }) +
         field("Full tech stack (comma separated)", base + ".stack", { type: "csv", full: true }) +
-        field("GitHub URL", base + ".github", { full: true }) +
-        field("Live demo URL", base + ".demo", { full: true, ph: "leave blank if none" }) +
+        field("GitHub Repository URL", base + ".githubUrl", { full: true, ph: "https://github.com/aryanbtd36/project-name (optional)" }) +
+        field("Live Website / Demo URL", base + ".liveUrl", { full: true, ph: "https://aura-estates.example.com (optional)" }) +
         '<div class="span-2"><hr class="form-divider"/><h5 class="form-subheading">Case study</h5></div>' +
         field("Overview", base + ".overview", { type: "textarea" }) +
         field("Problem", base + ".problem", { type: "textarea" }) +
@@ -404,17 +410,60 @@
       var base = "leadership." + i;
       var badges = (r.published !== false ? badge("Live", "ok") : badge("Draft", "warn"));
 
-      var gallery = r.gallery || [];
-      var galRows = gallery.map(function (g, j) {
-        var gp = base + ".gallery." + j;
+      // Make sure mediaGallery exists and is migrated
+      if (!Array.isArray(r.mediaGallery)) {
+        r.mediaGallery = [];
+        if (Array.isArray(r.gallery)) {
+          r.gallery.forEach(function (g, gi) {
+            r.mediaGallery.push({
+              id: "mg-" + (gi + 1),
+              type: "image",
+              url: typeof g === "string" ? g : (g.url || ""),
+              caption: typeof g === "string" ? "" : (g.caption || ""),
+              order: gi
+            });
+          });
+        }
+        if (Array.isArray(r.videos)) {
+          r.videos.forEach(function (v, vi) {
+            r.mediaGallery.push({
+              id: "mg-v-" + (vi + 1),
+              type: "video",
+              url: typeof v === "string" ? v : (v.url || ""),
+              caption: typeof v === "string" ? "" : (v.caption || ""),
+              order: r.mediaGallery.length
+            });
+          });
+        }
+      }
+
+      var mediaGallery = r.mediaGallery || [];
+      var photoCount = mediaGallery.filter(function (m) { return m && m.type !== "video"; }).length;
+      var isPhotoMax = photoCount >= IMG_LIMIT_ROLE;
+
+      var mediaRows = mediaGallery.map(function (m, j) {
+        var mp = base + ".mediaGallery." + j;
+        var isVideo = m && m.type === "video";
+        var thumbHtml = isVideo
+          ? '<div class="adm-thumb adm-video-thumb"><span class="adm-vid-play">&#9654;</span><span class="adm-vid-tag">VIDEO</span></div>'
+          : '<img class="adm-thumb" src="' + escAttr(m && m.url ? m.url : "") + '" alt="" onerror="this.style.visibility=\'hidden\'"/>';
+        var typeOpts =
+          '<select data-bind="' + escAttr(mp + ".type") + '">' +
+          '<option value="image"' + (!isVideo ? ' selected' : '') + '>Image</option>' +
+          '<option value="video"' + (isVideo ? ' selected' : '') + '>Video</option>' +
+          '</select>';
+
         return '<div class="adm-mediacard">' +
-          '<img class="adm-thumb" src="' + escAttr(g && g.url ? g.url : "") + '" alt="" onerror="this.style.visibility=\'hidden\'"/>' +
+          thumbHtml +
           '<div class="adm-mediacard-body">' +
-          '<input type="text" data-bind="' + escAttr(gp + ".url") + '" value="' + escAttr(g ? g.url : "") + '" placeholder="Photo URL"/>' +
-          '<input type="text" data-bind="' + escAttr(gp + ".caption") + '" value="' + escAttr(g ? g.caption : "") + '" placeholder="Caption"/>' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+          typeOpts +
+          '<input type="text" data-bind="' + escAttr(mp + ".url") + '" value="' + escAttr(m ? m.url : "") + '" placeholder="' + (isVideo ? 'Video URL (.mp4)' : 'Image URL') + '"/>' +
+          '</div>' +
+          '<input type="text" data-bind="' + escAttr(mp + ".caption") + '" value="' + escAttr(m ? m.caption : "") + '" placeholder="Caption (e.g. AdVITya \'26 Operations)"/>' +
           '<div class="adm-mediacard-ctrls">' +
-          '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(gp + ".url") + '" data-folder="roles" data-accept="image/*">UPLOAD</button>' +
-          rowCtrls(base + ".gallery", j) + "</div></div></div>";
+          '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(mp + ".url") + '" data-folder="roles" data-accept="' + (isVideo ? 'video/*' : 'image/*') + '">UPLOAD</button>' +
+          rowCtrls(base + ".mediaGallery", j) + "</div></div></div>";
       }).join("");
 
       var docs = r.documents || [];
@@ -433,16 +482,6 @@
           rowCtrls(base + ".documents", j) + "</div>";
       }).join("");
 
-      var videos = r.videos || [];
-      var vidRows = videos.map(function (v, j) {
-        var vp = base + ".videos." + j;
-        return '<div class="adm-docrow">' +
-          '<input type="text" data-bind="' + escAttr(vp + ".url") + '" value="' + escAttr(v ? v.url : "") + '" placeholder="Video URL (mp4)"/>' +
-          '<input type="text" data-bind="' + escAttr(vp + ".caption") + '" value="' + escAttr(v ? v.caption : "") + '" placeholder="Caption"/>' +
-          '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(vp + ".url") + '" data-folder="videos" data-accept="video/*">UPLOAD</button>' +
-          rowCtrls(base + ".videos", j) + "</div>";
-      }).join("");
-
       var prog = r.roleProgression || [];
       var progRows = prog.map(function (st, j) {
         var pp = base + ".roleProgression." + j;
@@ -451,6 +490,16 @@
           '<input type="text" data-bind="' + escAttr(pp + ".duration") + '" value="' + escAttr(st.duration || "") + '" placeholder="Duration"/>' +
           rowCtrls(base + ".roleProgression", j) + "</div>";
       }).join("");
+
+      var counterClass = "adm-media-counter" + (isPhotoMax ? " is-max" : "");
+      var photoCounterHtml = '<span class="' + counterClass + '">Photos: ' + photoCount + ' / ' + IMG_LIMIT_ROLE + (isPhotoMax ? ' (Max reached)' : '') + '</span>';
+
+      var addMediaControls =
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+        photoCounterHtml +
+        '<button type="button" class="btn btn--secondary btn--sm" data-action="media-add-img" data-path="' + escAttr(base + ".mediaGallery") + '"' + (isPhotoMax ? ' disabled title="Maximum of 6 photos reached"' : '') + '>+ ADD PHOTO</button>' +
+        '<button type="button" class="btn btn--secondary btn--sm" data-action="media-add-vid" data-path="' + escAttr(base + ".mediaGallery") + '">+ ADD VIDEO</button>' +
+        '</div>';
 
       var body =
         '<div class="form-grid">' +
@@ -468,15 +517,14 @@
         stringList("Achievements", base + ".achievements") +
         field("Skills developed (comma separated)", base + ".skillsDeveloped", { type: "csv", full: true }) +
         '<div class="adm-subblock">' +
-        subhead("Photo gallery (max " + IMG_LIMIT_ROLE + ")", addBtn(base + ".gallery", "image", "+ ADD PHOTO", IMG_LIMIT_ROLE)) +
-        '<div class="adm-mediagrid">' + (galRows || '<p class="adm-empty">No photos yet.</p>') + "</div></div>" +
+        '<div class="adm-subhead"><span>Media Gallery</span>' + addMediaControls + '</div>' +
+        '<div class="adm-mediagrid">' + (mediaRows || '<p class="adm-empty">No media yet. Click + Add Photo or + Add Video.</p>') + '</div></div>' +
         '<div class="adm-subblock">' + subhead("Documents (typed)", addBtn(base + ".documents", "doc", "+ ADD DOCUMENT")) +
-        '<div class="adm-list">' + (docRows || '<p class="adm-empty">None yet.</p>') + "</div></div>" +
-        '<div class="adm-subblock">' + subhead("Videos (muted autoplay on detail page)", addBtn(base + ".videos", "video", "+ ADD VIDEO")) +
-        '<div class="adm-list">' + (vidRows || '<p class="adm-empty">None yet.</p>') + "</div></div>";
+        '<div class="adm-list">' + (docRows || '<p class="adm-empty">None yet.</p>') + "</div></div>";
+
       return itemCardShell("leadership", i, r.id || ("r" + i), r.role + " \u2014 " + (r.organization || ""), badges, body);
     }).join("");
-    return collectionHeader("Leadership & Roles", "Each role gets a cinematic detail page with photos, documents and videos.", "role") +
+    return collectionHeader("Leadership & Roles", "Each role gets a cinematic detail page with asymmetric media collage and documents.", "role") +
       '<div class="adm-list-container">' + (cards || '<p class="adm-empty">No roles yet — click ADD.</p>') + "</div>";
   }
 
@@ -485,6 +533,21 @@
     var cards = arr.map(function (c, i) {
       var base = "certifications." + i;
       var badges = (c.published !== false ? badge("Live", "ok") : badge("Draft", "warn"));
+      var certImg = c.imageUrl !== undefined ? c.imageUrl : (c.image || "");
+      var vUrl = c.verifyUrl !== undefined ? c.verifyUrl : (c.verificationUrl || "");
+
+      var imgPreviewHtml = certImg
+        ? '<div class="adm-cert-preview-box">' +
+          '<img class="adm-cert-thumb" src="' + escAttr(certImg) + '" alt="" onerror="this.style.display=\'none\'"/>' +
+          '<div class="adm-cert-actions">' +
+          '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(base + ".imageUrl") + '" data-folder="certs" data-accept="image/*">Replace Image</button>' +
+          '<button type="button" class="btn btn--secondary btn--sm adm-danger" data-action="cert-img-remove" data-path="' + escAttr(base) + '">Remove Image</button>' +
+          '</div></div>'
+        : '<div class="adm-cert-preview-box">' +
+          '<span class="adm-empty">No certificate image</span>' +
+          '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(base + ".imageUrl") + '" data-folder="certs" data-accept="image/*">Upload Image</button>' +
+          '</div>';
+
       var body =
         '<div class="form-grid">' +
         field("Published (visible on site)", base + ".published", { type: "checkbox" }) +
@@ -493,14 +556,20 @@
         field("Issuer", base + ".issuer") +
         field("Credential ID", base + ".credentialId") +
         field("Date / year", base + ".date") +
-        field("Verification URL", base + ".verificationUrl", { full: true, ph: "https://... (adds a Verify button)" }) +
+        field("Verification URL", base + ".verifyUrl", { full: true, ph: "https://... (adds a Verify Credential link)" }) +
         field("Description", base + ".description", { type: "textarea" }) +
         field("Validated competencies (comma separated)", base + ".competencies", { type: "csv", full: true }) +
-        mediaField("Certificate image", base + ".image", "certs", { accept: "image/*" }) +
+        '<div class="form-group span-2"><label>Certificate Image</label>' +
+        '<div class="adm-media-row">' +
+        '<input type="text" data-bind="' + escAttr(base + ".imageUrl") + '" value="' + escAttr(certImg) + '" placeholder="Paste image URL, or use Upload/Replace"/>' +
+        '<button type="button" class="btn btn--secondary btn--sm" data-action="upload" data-target="' + escAttr(base + ".imageUrl") + '" data-folder="certs" data-accept="image/*">UPLOAD</button>' +
+        '</div>' +
+        imgPreviewHtml +
+        '</div>' +
         "</div>";
       return itemCardShell("certifications", i, c.id || ("c" + i), c.title, badges, body);
     }).join("");
-    return collectionHeader("Certifications", "Add an optional verification link to show a Verify button.", "cert") +
+    return collectionHeader("Certifications", "Add certificate image and verification link to showcase credentials.", "cert") +
       '<div class="adm-list-container">' + (cards || '<p class="adm-empty">No certifications yet — click ADD.</p>') + "</div>";
   }
 
@@ -674,66 +743,75 @@
     var css = document.createElement("style");
     css.id = "admin-cms-styles";
     css.textContent = [
-      "#admin-stage{flex:1;display:flex;flex-direction:column;min-height:0;}",
+      "#admin-stage{flex:1 1 0%;display:flex;flex-direction:column;min-height:0;overflow:hidden;}",
       ".admin-sidebar .adm-side-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;color:var(--color-text-faint);margin:12px 6px 4px;text-transform:uppercase;}",
       ".admin-sidebar .adm-side-label:first-child{margin-top:0;}",
-      ".adm-login-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;}",
-      ".adm-login-card{width:min(400px,100%);background:rgba(15,17,22,.7);border:1px solid var(--color-hairline);border-radius:var(--radius-card);padding:28px;text-align:center;}",
+      ".adm-login-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;}",
+      ".adm-login-card{width:min(400px,100%);background:rgba(15,17,22,.7);border:1px solid var(--color-hairline);border-radius:var(--radius-card);padding:28px;text-align:center;box-sizing:border-box;}",
       ".adm-login-card h3{font-family:var(--font-sans);font-size:var(--fs-lg);color:#fff;margin-bottom:6px;}",
       ".adm-login-card p{font-family:var(--font-sans);font-size:var(--fs-xs);color:var(--color-text-muted);margin-bottom:18px;}",
-      ".adm-login-card input{width:100%;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-sm);padding:.7rem .9rem;outline:none;text-align:center;letter-spacing:.15em;}",
+      ".adm-login-card input{width:100%;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-sm);padding:.7rem .9rem;outline:none;text-align:center;letter-spacing:.15em;box-sizing:border-box;}",
       ".adm-login-card input:focus{border-color:rgba(79,147,214,.7);box-shadow:0 0 10px rgba(79,147,214,.2);}",
       ".adm-login-err{color:var(--color-red);font-family:var(--font-mono);font-size:var(--fs-2xs);min-height:16px;margin-top:10px;}",
       ".adm-login-card .btn{width:100%;margin-top:14px;}",
       ".adm-hint{font-family:var(--font-sans);font-size:var(--fs-2xs);color:var(--color-text-faint);margin-top:2px;}",
       ".adm-check{flex-direction:row!important;align-items:center;gap:8px;color:var(--color-text)!important;font-family:var(--font-mono);font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:none!important;cursor:pointer;}",
-      ".adm-check input{width:15px;height:15px;accent-color:var(--color-blue-bright);}",
+      ".adm-check input{width:15px;height:15px;accent-color:var(--color-blue-bright);flex-shrink:0;}",
       ".adm-check.adm-inline{white-space:nowrap;}",
-      ".form-group select{background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-sm);padding:.6rem .8rem;outline:none;}",
-      ".adm-media-row{display:flex;gap:8px;}",
-      ".adm-media-row input{flex:1;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-xs);padding:.55rem .7rem;outline:none;}",
-      ".adm-media-preview{margin-top:8px;max-height:120px;border-radius:var(--radius-sm);border:1px solid var(--color-hairline);}",
-      ".adm-media-link{display:inline-block;margin-top:8px;font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-blue-bright);}",
+      ".form-group select{background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-sm);padding:.6rem .8rem;outline:none;max-width:100%;box-sizing:border-box;}",
+      ".adm-media-row{display:flex;gap:8px;flex-wrap:wrap;}",
+      ".adm-media-row input{flex:1 1 180px;min-width:0;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-xs);padding:.55rem .7rem;outline:none;box-sizing:border-box;}",
+      ".adm-media-preview{margin-top:8px;max-height:120px;border-radius:var(--radius-sm);border:1px solid var(--color-hairline);max-width:100%;object-fit:contain;}",
+      ".adm-media-link{display:inline-block;margin-top:8px;font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-blue-bright);word-break:break-all;}",
       ".adm-subblock{margin-top:18px;}",
-      ".adm-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-family:var(--font-mono);font-size:var(--fs-2xs);font-weight:700;color:var(--color-gold);letter-spacing:.04em;}",
+      ".adm-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-family:var(--font-mono);font-size:var(--fs-2xs);font-weight:700;color:var(--color-gold);letter-spacing:.04em;flex-wrap:wrap;}",
       ".adm-list{display:flex;flex-direction:column;gap:8px;}",
-      ".adm-litem{display:flex;gap:8px;align-items:center;}",
-      ".adm-litem>input{flex:1;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sans);font-size:var(--fs-xs);padding:.5rem .7rem;outline:none;}",
-      ".adm-litem-ctrls{display:flex;gap:4px;}",
-      ".adm-mini{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-text-muted);border:1px solid var(--color-hairline);border-radius:4px;padding:3px 7px;background:var(--color-surface);transition:all .15s;}",
+      ".adm-litem{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}",
+      ".adm-litem>input{flex:1 1 180px;min-width:0;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sans);font-size:var(--fs-xs);padding:.5rem .7rem;outline:none;box-sizing:border-box;}",
+      ".adm-litem-ctrls{display:flex;gap:4px;flex-shrink:0;}",
+      ".adm-mini{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-text-muted);border:1px solid var(--color-hairline);border-radius:4px;padding:3px 7px;background:var(--color-surface);transition:all .15s;flex-shrink:0;}",
       ".adm-mini:hover{color:#fff;border-color:var(--color-blue-bright);}",
       ".adm-mini.adm-danger:hover{color:#fff;background:var(--color-red);border-color:var(--color-red);}",
       ".adm-docrow,.adm-navrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}",
-      ".adm-docrow>input,.adm-docrow>select,.adm-navrow>input{flex:1;min-width:110px;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sans);font-size:var(--fs-xs);padding:.5rem .7rem;outline:none;}",
-      ".adm-mediagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}",
-      ".adm-mediacard{display:flex;gap:10px;background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-radius:var(--radius-md);padding:8px;}",
+      ".adm-docrow>input,.adm-docrow>select,.adm-navrow>input{flex:1 1 130px;min-width:0;background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sans);font-size:var(--fs-xs);padding:.5rem .7rem;outline:none;box-sizing:border-box;}",
+      ".adm-mediagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px;}",
+      ".adm-mediacard{display:flex;gap:10px;background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-radius:var(--radius-md);padding:8px;min-width:0;max-width:100%;box-sizing:border-box;}",
       ".adm-mediacard.adm-libcard{flex-direction:column;}",
       ".adm-thumb{width:64px;height:64px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-hairline);background:#0c0d11;flex-shrink:0;}",
       ".adm-libcard .adm-thumb{width:100%;height:110px;}",
-      ".adm-mediacard-body{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}",
-      ".adm-mediacard-body input{background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-2xs);padding:.4rem .55rem;outline:none;}",
-      ".adm-mediacard-ctrls{display:flex;gap:6px;align-items:center;}",
-      ".adm-item-head{cursor:pointer;user-select:none;height:auto;min-height:38px;padding-block:6px;}",
-      ".adm-item-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--color-text);text-transform:none;font-family:var(--font-sans);font-weight:600;}",
-      ".adm-caret{color:var(--color-blue-bright);font-size:11px;}",
-      ".adm-item-actions{display:flex;gap:4px;}",
-      ".adm-badge{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:4px;border:1px solid var(--color-hairline);color:var(--color-text-muted);text-transform:uppercase;}",
+      ".adm-mediacard-body{flex:1 1 0%;display:flex;flex-direction:column;gap:6px;min-width:0;}",
+      ".adm-mediacard-body input{background:var(--color-surface);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);color:#fff;font-family:var(--font-mono);font-size:var(--fs-2xs);padding:.4rem .55rem;outline:none;min-width:0;max-width:100%;box-sizing:border-box;}",
+      ".adm-mediacard-ctrls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}",
+      ".adm-video-thumb{background:#040507;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--color-blue-bright);font-size:1.1rem;}",
+      ".adm-vid-play{font-size:14px;color:var(--color-blue-bright);}",
+      ".adm-vid-tag{font-family:var(--font-mono);font-size:8px;font-weight:700;color:var(--color-text-faint);letter-spacing:.06em;}",
+      ".adm-item-head{cursor:pointer;user-select:none;height:auto;min-height:44px;padding-inline:12px;padding-block:8px;box-sizing:border-box;}",
+      ".adm-item-title{display:flex;align-items:center;gap:8px;color:var(--color-text);text-transform:none;font-family:var(--font-sans);font-weight:600;min-width:0;flex:1 1 auto;overflow:hidden;}",
+      ".adm-item-title-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(420px,60vw);font-size:var(--fs-xs);color:#fff;}",
+      ".adm-caret{color:var(--color-blue-bright);font-size:11px;flex-shrink:0;}",
+      ".adm-item-actions{display:flex;gap:4px;flex-shrink:0;margin-left:auto;}",
+      ".adm-badge{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:4px;border:1px solid var(--color-hairline);color:var(--color-text-muted);text-transform:uppercase;flex-shrink:0;}",
       ".adm-badge.ok{color:#27c93f;border-color:rgba(39,201,63,.4);}",
       ".adm-badge.warn{color:var(--color-gold);border-color:rgba(216,169,79,.4);}",
       ".adm-badge.info{color:var(--color-blue-bright);border-color:rgba(79,147,214,.4);}",
-      ".adm-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px;}",
-      ".adm-stat{text-align:left;background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s;}",
+      ".adm-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-bottom:8px;}",
+      ".adm-stat{text-align:left;background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s;min-width:0;}",
       ".adm-stat:hover{border-color:var(--color-blue-bright);}",
       ".adm-stat-n{font-family:var(--font-sans);font-size:1.6rem;font-weight:700;color:#fff;}",
       ".adm-stat-l{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-text-muted);letter-spacing:.04em;}",
       ".adm-quick{display:flex;flex-wrap:wrap;gap:8px;}",
-      ".adm-note{background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-left:3px solid var(--color-text-faint);border-radius:var(--radius-sm);padding:12px 14px;font-family:var(--font-sans);font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.55;margin-bottom:14px;}",
+      ".adm-note{background:rgba(20,22,29,.5);border:1px solid var(--color-hairline);border-left:3px solid var(--color-text-faint);border-radius:var(--radius-sm);padding:12px 14px;font-family:var(--font-sans);font-size:var(--fs-xs);color:var(--color-text-muted);line-height:1.55;margin-bottom:14px;word-break:break-word;}",
       ".adm-note.ok{border-left-color:#27c93f;}",
       ".adm-note strong{color:#fff;}",
       ".adm-empty{font-family:var(--font-sans);font-size:var(--fs-xs);color:var(--color-text-faint);font-style:italic;}",
-      ".adm-cat-name{background:transparent;border:1px solid transparent;color:var(--color-blue-bright);font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:700;padding:4px 6px;border-radius:4px;outline:none;flex:1;}",
+      ".adm-cat-name{background:transparent;border:1px solid transparent;color:var(--color-blue-bright);font-family:var(--font-mono);font-size:var(--fs-xs);font-weight:700;padding:4px 6px;border-radius:4px;outline:none;flex:1 1 120px;min-width:0;}",
       ".adm-cat-name:hover,.adm-cat-name:focus{border-color:var(--color-hairline);background:var(--color-surface);}",
-      ".admin-modal-footer .adm-mode{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-text-faint);margin-right:10px;}"
+      ".admin-modal-footer .adm-mode{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--color-text-faint);margin-right:6px;}",
+      ".adm-cert-preview-box{display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--color-hairline);border-radius:var(--radius-sm);margin-top:8px;}",
+      ".adm-cert-thumb{width:80px;height:56px;object-fit:contain;background:#000;border:1px solid var(--color-hairline);border-radius:var(--radius-sm);flex-shrink:0;}",
+      ".adm-cert-actions{display:flex;gap:8px;flex-wrap:wrap;}",
+      ".adm-media-counter{font-family:var(--font-mono);font-size:var(--fs-2xs);font-weight:700;color:var(--color-blue-bright);letter-spacing:0.04em;margin-right:8px;}",
+      ".adm-media-counter.is-max{color:var(--color-gold);}"
     ].join("");
     document.head.appendChild(css);
   }
@@ -871,6 +949,19 @@
     else if (type === "csv") val = el.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     else val = el.value;
     setByPath(draft, path, val);
+
+    // Sync field aliases for seamless compatibility
+    if (path.indexOf("projects.") === 0) {
+      if (path.indexOf(".githubUrl") !== -1) setByPath(draft, path.replace(".githubUrl", ".github"), val);
+      else if (path.indexOf(".github") !== -1) setByPath(draft, path.replace(".github", ".githubUrl"), val);
+      if (path.indexOf(".liveUrl") !== -1) setByPath(draft, path.replace(".liveUrl", ".demo"), val);
+      else if (path.indexOf(".demo") !== -1) setByPath(draft, path.replace(".demo", ".liveUrl"), val);
+    } else if (path.indexOf("certifications.") === 0) {
+      if (path.indexOf(".imageUrl") !== -1) setByPath(draft, path.replace(".imageUrl", ".image"), val);
+      else if (path.indexOf(".image") !== -1) setByPath(draft, path.replace(".image", ".imageUrl"), val);
+      if (path.indexOf(".verifyUrl") !== -1) setByPath(draft, path.replace(".verifyUrl", ".verificationUrl"), val);
+      else if (path.indexOf(".verificationUrl") !== -1) setByPath(draft, path.replace(".verificationUrl", ".verifyUrl"), val);
+    }
   }
 
   function onAction(e) {
@@ -909,6 +1000,34 @@
         if (!Array.isArray(arr)) { setByPath(draft, lp, []); arr = getByPath(draft, lp); }
         if (lim && arr.length >= Number(lim)) { showStatus("Limit reached: max " + lim + " here.", true); return; }
         arr.push(templateFor(lk)); renderActivePanel(); return;
+      }
+      case "media-add-img": {
+        var mlp = btn.getAttribute("data-path");
+        var marr = getByPath(draft, mlp);
+        if (!Array.isArray(marr)) { setByPath(draft, mlp, []); marr = getByPath(draft, mlp); }
+        var photoCount = marr.filter(function (m) { return m && m.type !== "video"; }).length;
+        if (photoCount >= IMG_LIMIT_ROLE) {
+          showStatus("Maximum of " + IMG_LIMIT_ROLE + " photos reached.", true);
+          return;
+        }
+        marr.push({ id: uniqueId(marr, "mg"), type: "image", url: "", caption: "", order: marr.length });
+        renderActivePanel();
+        return;
+      }
+      case "media-add-vid": {
+        var vlp = btn.getAttribute("data-path");
+        var varr = getByPath(draft, vlp);
+        if (!Array.isArray(varr)) { setByPath(draft, vlp, []); varr = getByPath(draft, vlp); }
+        varr.push({ id: uniqueId(varr, "mg"), type: "video", url: "", caption: "", order: varr.length });
+        renderActivePanel();
+        return;
+      }
+      case "cert-img-remove": {
+        var cp = btn.getAttribute("data-path");
+        setByPath(draft, cp + ".imageUrl", "");
+        setByPath(draft, cp + ".image", "");
+        renderActivePanel();
+        return;
       }
       case "list-del": {
         var dp = btn.getAttribute("data-path");
@@ -1106,7 +1225,11 @@
       if ((p.images || []).length > IMG_LIMIT_PROJECT) errs.push('Project "' + (p.title || p.id) + '" exceeds ' + IMG_LIMIT_PROJECT + " images.");
     });
     (draft.leadership || []).forEach(function (r) {
-      if ((r.gallery || []).length > IMG_LIMIT_ROLE) errs.push('Role "' + (r.role || r.id) + '" exceeds ' + IMG_LIMIT_ROLE + " photos.");
+      var mg = r.mediaGallery || [];
+      var photos = mg.filter(function (m) { return m && m.type !== "video"; });
+      if (photos.length > IMG_LIMIT_ROLE) {
+        errs.push('Role "' + (r.role || r.id) + '" exceeds ' + IMG_LIMIT_ROLE + " photos.");
+      }
     });
     return errs;
   }
@@ -1115,7 +1238,28 @@
     var errs = validateDraft();
     if (errs.length) { showStatus(errs[0], true); return; }
     resequence();
+
+    // Ensure aliases are synchronized
+    (draft.projects || []).forEach(function (p) {
+      p.githubUrl = p.githubUrl || p.github || "";
+      p.liveUrl = p.liveUrl || p.demo || "";
+      p.github = p.githubUrl;
+      p.demo = p.liveUrl;
+    });
+    (draft.certifications || []).forEach(function (c) {
+      c.imageUrl = c.imageUrl || c.image || "";
+      c.verifyUrl = c.verifyUrl || c.verificationUrl || "";
+      c.image = c.imageUrl;
+      c.verificationUrl = c.verifyUrl;
+    });
+    (draft.leadership || []).forEach(function (r) {
+      var mg = r.mediaGallery || [];
+      r.gallery = mg.filter(function (m) { return m && m.type !== "video"; }).map(function (m) { return { url: m.url, caption: m.caption }; });
+      r.videos = mg.filter(function (m) { return m && m.type === "video"; }).map(function (m) { return { url: m.url, caption: m.caption }; });
+    });
+
     var snapshot = deepCopy(draft);
+    snapshot.schemaVersion = (window.SITE_CONFIG && window.SITE_CONFIG.schemaVersion) || 4;
     window.store.replaceState(snapshot, true); // live site + local cache update now
 
     if (cloudOn()) {
@@ -1148,7 +1292,13 @@
       showStatus("Uploading\u2026");
       window.cms.uploadMedia(file, folder).then(function (res) {
         if (res && res.ok) {
-          if (target && target !== "__library__") setByPath(draft, target, res.url);
+          if (target && target !== "__library__") {
+            setByPath(draft, target, res.url);
+            if (target.indexOf("certifications.") === 0) {
+              if (target.indexOf(".imageUrl") !== -1) setByPath(draft, target.replace(".imageUrl", ".image"), res.url);
+              else if (target.indexOf(".image") !== -1) setByPath(draft, target.replace(".image", ".imageUrl"), res.url);
+            }
+          }
           showStatus("Uploaded.");
           if (activePanel === "media") loadMedia(true); else renderActivePanel();
         } else {
@@ -1163,7 +1313,13 @@
       }
       var reader = new FileReader();
       reader.onload = function (ev) {
-        if (target && target !== "__library__") setByPath(draft, target, ev.target.result);
+        if (target && target !== "__library__") {
+          setByPath(draft, target, ev.target.result);
+          if (target.indexOf("certifications.") === 0) {
+            if (target.indexOf(".imageUrl") !== -1) setByPath(draft, target.replace(".imageUrl", ".image"), ev.target.result);
+            else if (target.indexOf(".image") !== -1) setByPath(draft, target.replace(".image", ".imageUrl"), ev.target.result);
+          }
+        }
         showStatus("Embedded (local). Remember to Save.");
         renderActivePanel();
       };
@@ -1190,6 +1346,40 @@
         var parsed = JSON.parse(ev.target.result);
         if (!parsed || typeof parsed !== "object") throw new Error("Not an object");
         draft = deepMerge(deepCopy(window.SITE_CONFIG), parsed);
+        // Normalize schema
+        if (draft.projects) {
+          draft.projects.forEach(function (p) {
+            p.githubUrl = p.githubUrl || p.github || "";
+            p.liveUrl = p.liveUrl || p.demo || "";
+            p.github = p.githubUrl;
+            p.demo = p.liveUrl;
+          });
+        }
+        if (draft.certifications) {
+          draft.certifications.forEach(function (c) {
+            c.imageUrl = c.imageUrl || c.image || "";
+            c.verifyUrl = c.verifyUrl || c.verificationUrl || "";
+            c.image = c.imageUrl;
+            c.verificationUrl = c.verifyUrl;
+          });
+        }
+        if (draft.leadership) {
+          draft.leadership.forEach(function (r) {
+            if (!Array.isArray(r.mediaGallery)) {
+              r.mediaGallery = [];
+              if (Array.isArray(r.gallery)) {
+                r.gallery.forEach(function (g, gi) {
+                  r.mediaGallery.push({ id: "mg-" + (gi + 1), type: "image", url: g.url || g, caption: g.caption || "", order: gi });
+                });
+              }
+              if (Array.isArray(r.videos)) {
+                r.videos.forEach(function (v, vi) {
+                  r.mediaGallery.push({ id: "mg-v-" + (vi + 1), type: "video", url: v.url || v, caption: v.caption || "", order: r.mediaGallery.length });
+                });
+              }
+            }
+          });
+        }
         renderActivePanel();
         showStatus("Backup imported into draft. Review, then Save/Publish.");
       } catch (err) {
